@@ -1,0 +1,92 @@
+# ZED 2i Camera Parameters for Navigation
+# OPTIMIZED FOR JETSON ORIN NANO 8GB RAM
+# Lower resolution and reduced processing for embedded performance
+
+zed_node:
+  ros__parameters:
+    # General parameters - OPTIMIZED
+    general:
+      camera_model: "zed2i"
+      camera_name: "zed"
+      grab_resolution: "VGA" # VGA (672x376) for Jetson - saves significant memory
+      grab_frame_rate: 15 # Reduced from 30 for lower CPU/GPU usage
+      gpu_id: 0 # Use Jetson's integrated GPU
+      self_calib: true
+      camera_flip: false
+
+    # Depth parameters - OPTIMIZED FOR JETSON
+    depth:
+      min_depth: 0.3
+      max_depth: 10.0 # Reduced from 20m - saves memory
+      quality: 1 # PERFORMANCE mode (0=NONE, 1=PERFORMANCE, 2=QUALITY, 3=ULTRA, 4=NEURAL)
+      depth_mode: "PERFORMANCE" # Changed from NEURAL - NEURAL is too heavy for Jetson
+      sensing_mode: 0 # STANDARD
+      depth_stabilization: 1
+      openni_depth_mode: false
+      point_cloud_freq: 5.0 # Reduced point cloud frequency
+
+    # Position tracking (Visual Odometry) - OPTIMIZED
+    pos_tracking:
+      pos_tracking_enabled: true
+      publish_tf: true
+      publish_map_tf: false # RTAB-Map will handle this
+      map_frame: "map"
+      odometry_frame: "odom"
+      area_memory_db_path: ""
+      area_memory: false # Disable area memory to save RAM
+      imu_fusion: true
+      floor_alignment: false
+      initial_world_transform: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      path_pub_rate: 1.0 # Reduced from 2.0
+      path_max_count: 100 # Limit path history
+      two_d_mode: true # Enable 2D mode for navigation - reduces computation
+      set_as_static: false
+      set_gravity_as_origin: true
+
+    # Sensors - OPTIMIZED
+    sensors:
+      sensors_image_sync: false
+      sensors_pub_rate: 100.0 # Reduced from 200
+
+    # Point cloud - REDUCED FREQUENCY
+    point_cloud:
+      point_cloud_freq: 5.0 # Reduced from 10.0 for Jetson
+
+    # Object detection (disabled for navigation)
+    object_detection:
+      od_enabled: false
+
+    # Body tracking (disabled for navigation)
+    body_tracking:
+      bt_enabled: false
+
+    # Spatial mapping - DISABLED
+    mapping:
+      mapping_enabled: false
+
+    # Video settings
+    video:
+      brightness: 4
+      contrast: 4
+      hue: 0
+      saturation: 4
+      sharpness: 4
+      gamma: 8
+      auto_exposure_gain: true
+      exposure: 100
+      gain: 100
+      auto_whitebalance: true
+      whitebalance_temperature: 4200
+
+    # Publishers - REDUCE UNNECESSARY TOPICS
+    pub:
+      pub_frame_rate: 10.0 # Reduced publishing rate
+
+    # Stream quality - REDUCE FOR JETSON
+    stream:
+      stream_enabled: false # Disable streaming to save resources
+
+
+    # Region of Interest - Optional, can reduce processing area
+    # roi:
+    #   roi_module: true

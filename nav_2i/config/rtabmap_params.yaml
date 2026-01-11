@@ -1,0 +1,133 @@
+# RTAB-Map Parameters for ZED 2i Camera
+# OPTIMIZED FOR JETSON ORIN NANO 8GB RAM
+# Reduced memory footprint and faster processing
+
+rtabmap:
+  ros__parameters:
+    # Core RTAB-Map parameters
+    frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    map_frame_id: "map"
+    publish_tf: true
+    use_sim_time: false
+
+    # Database - MEMORY OPTIMIZATION
+    database_path: "" # Empty means no database saved (saves disk I/O)
+
+    # Subscription parameters
+    subscribe_depth: true
+    subscribe_rgb: true
+    subscribe_rgbd: false
+    subscribe_stereo: false
+    subscribe_scan: false
+    subscribe_scan_cloud: false
+    subscribe_odom_info: false
+
+    # Approx sync for RGB-D - REDUCED QUEUE
+    approx_sync: true
+    queue_size: 5 # Reduced from 10
+
+    # Topics - ZED 2i specific
+    rgb_topic: /zed/zed_node/rgb/image_rect_color
+    depth_topic: /zed/zed_node/depth/depth_registered
+    camera_info_topic: /zed/zed_node/rgb/camera_info
+    odom_topic: /zed/zed_node/odom
+
+    # Odometry parameters
+    odom_sensor_sync: false
+    wait_for_transform: 0.2
+
+    # RTAB-Map core parameters - OPTIMIZED FOR JETSON
+    Rtabmap/DetectionRate: "0.5" # Reduced from 1.0 - process every 2 seconds
+    Rtabmap/TimeThr: "700" # Time threshold in ms - limit processing time
+    Rtabmap/MemoryThr: "0"
+    Rtabmap/ImageBufferSize: "1" # Minimal buffer
+
+    # Memory management - CRITICAL FOR 8GB RAM
+    Mem/IncrementalMemory: "true"
+    Mem/InitWMWithAllNodes: "false"
+    Mem/STMSize: "10" # Reduced from 30 - fewer nodes in short-term memory
+    Mem/RehearsalSimilarity: "0.6" # Higher threshold = fewer nodes stored
+    Mem/ImageKept: "false" # Don't keep images in memory
+    Mem/BinDataKept: "false" # Don't keep binary data
+    Mem/RawDescriptorsKept: "false" # Don't keep raw descriptors
+    Mem/MapLabelsAdded: "false"
+    Mem/SaveDepth16Format: "true" # Use 16-bit depth to save memory
+    Mem/DepthAsMask: "true"
+    Mem/ReduceGraph: "true" # Reduce graph when possible
+    Mem/NotLinkedNodesKept: "false" # Remove unlinked nodes
+
+    # Feature detection - FAST DETECTOR FOR JETSON
+    Kp/DetectorStrategy: "8" # ORB - faster than GFTT on GPU
+    Kp/MaxFeatures: "200" # Reduced from 500
+    Kp/RoiRatios: "0.0 0.0 0.0 0.0"
+    Kp/MaxDepth: "8.0" # Limit feature depth
+    Kp/MinDepth: "0.3"
+    Kp/BadSignRatio: "0.5"
+
+    # Visual odometry type - SIMPLIFIED
+    Odom/Strategy: "0" # Frame-to-Map
+    Odom/GuessMotion: "true"
+    Odom/ResetCountdown: "0"
+
+    # Visual registration - REDUCED FOR SPEED
+    Vis/EstimationType: "1"
+    Vis/ForwardEstOnly: "true"
+    Vis/InlierDistance: "0.15" # Slightly increased tolerance
+    Vis/MinInliers: "10" # Reduced from 15
+    Vis/MaxFeatures: "200" # Reduced from 500
+    Vis/MaxDepth: "8.0"
+
+    # Loop closure - RELAXED FOR PERFORMANCE
+    RGBD/NeighborLinkRefining: "false" # Disable for speed
+    RGBD/ProximityBySpace: "true"
+    RGBD/ProximityMaxGraphDepth: "0"
+    RGBD/ProximityPathMaxNeighbors: "1"
+    RGBD/AngularUpdate: "0.2" # Increased from 0.1 - less frequent updates
+    RGBD/LinearUpdate: "0.2" # Increased from 0.1
+    RGBD/OptimizeFromGraphEnd: "false"
+    RGBD/OptimizeMaxError: "3.0"
+    RGBD/LoopClosureReextractFeatures: "false" # Disable re-extraction
+    RGBD/LocalRadius: "5.0" # Limit local radius
+
+    # Graph optimization - LIGHTER OPTIMIZER
+    Optimizer/Strategy: "1" # g2o instead of GTSAM (lighter)
+    Optimizer/Iterations: "10" # Reduced from 20
+    Optimizer/Epsilon: "0.0001"
+    Optimizer/Robust: "true"
+    Optimizer/GravitySigma: "0.0"
+
+    # Grid map parameters - OPTIMIZED FOR 2D NAVIGATION
+    Grid/CellSize: "0.1" # Increased from 0.05 - coarser map, less memory
+    Grid/RangeMin: "0.5"
+    Grid/RangeMax: "8.0" # Reduced from 10.0
+    Grid/ClusterRadius: "0.2"
+    Grid/GroundIsObstacle: "false"
+    Grid/MaxGroundAngle: "45.0"
+    Grid/MaxObstacleHeight: "1.5" # Reduced
+    Grid/MinClusterSize: "20" # Increased - ignore small clusters
+    Grid/NormalK: "10" # Reduced from 20
+    Grid/Sensor: "0" # Depth camera
+    Grid/3D: "false" # 2D grid for Nav2
+    Grid/RayTracing: "true"
+    Grid/FromDepth: "true"
+    Grid/DepthDecimation: "4" # Decimate depth for grid - saves processing
+    Grid/FootprintHeight: "0.0"
+    Grid/FootprintLength: "0.0"
+    Grid/FootprintWidth: "0.0"
+    Grid/MaxGroundHeight: "0.1"
+    Grid/NoiseFilteringMinNeighbors: "3"
+    Grid/NoiseFilteringRadius: "0.1"
+    Grid/PreVoxelFiltering: "true"
+    Grid/ScanDecimation: "2"
+
+    # Map publication - DISABLE HEAVY OUTPUTS
+    Rtabmap/PublishRAMUsage: "false"
+# RTAB-Map odometry node - DISABLED (using ZED odometry directly)
+# Uncomment if you need RTAB-Map visual odometry instead of ZED
+# rtabmap_odom:
+#   ros__parameters:
+#     frame_id: "base_footprint"
+#     odom_frame_id: "odom"
+#     publish_tf: false
+#     use_sim_time: false
